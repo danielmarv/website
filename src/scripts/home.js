@@ -49,7 +49,13 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
     today.className = 'today';
     today.style.setProperty('--x', x.toFixed(2) + '%');
     today.textContent = 'Today · ' + now.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
-    const next = [...tl.querySelectorAll('.ev')].find((ev) => new Date(ev.dataset.date) > now);
+    const events = [...tl.querySelectorAll('.ev')];
+    // A dot marks the exact date; the label sits on the side away from the
+    // nearest event, so it never covers that event's marker on the axis.
+    const nearest = events.reduce((a, b) =>
+      Math.abs(parseFloat(b.style.getPropertyValue('--x')) - x) < Math.abs(parseFloat(a.style.getPropertyValue('--x')) - x) ? b : a);
+    today.classList.add(parseFloat(nearest.style.getPropertyValue('--x')) > x ? 'before' : 'after');
+    const next = events.find((ev) => new Date(ev.dataset.date) > now);
     tl.insertBefore(today, next || null);
   })();
 
